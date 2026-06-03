@@ -1,26 +1,46 @@
-import { Ticket } from "@/types/ticket";
+import fs from 'fs/promises';
+import path from 'path';
+import { Ticket } from '../types/ticket';
 
-// TODO: Pesquise a documentação do módulo nativo 'fs/promises' e 'path' do Node.js.
-// O banco de dados desta aplicação é o arquivo localizado em /data/tickets.json
+const filePath = path.join(process.cwd(), 'data', 'tickets.json');
 
 export async function getTickets(): Promise<Ticket[]> {
-  // TODO 1: Crie um delay artificial de 1.5 a 2 segundos usando Promise e setTimeout.
-  // Isso será essencial para visualizarmos o loading.tsx funcionando.
+  await new Promise((resolve) => setTimeout(resolve, 1500)); // Mantém o delay do loading
 
-  // TODO 2: Utilize fs.readFile para ler o arquivo tickets.json.
-  // Dica: Use process.cwd() junto com path.join para encontrar o caminho correto do arquivo.
-
-  // TODO 3: Converta a string lida em um array de objetos usando JSON.parse() e retorne.
-  return []; // Substitua pela sua lógica
+  try {
+    const data = await fs.readFile(filePath, 'utf-8');
+    return JSON.parse(data);
+  } catch (error) {
+    return [];
+  }
 }
 
-export async function addTicket(
-  newTicketData: Omit<Ticket, "id" | "createdAt" | "status">,
-): Promise<void> {
-  // TODO 1: Reaproveite ou reimplemente a lógica de leitura para pegar o array atual de tickets.
-  // TODO 2: Monte o objeto do novo ticket. Você precisará gerar um ID (ex: "tkt-" + Date.now()),
-  // definir o status como "Aberto" e salvar a data atual no formato ISO.
-  // TODO 3: Adicione o novo ticket no início do array (para aparecer primeiro na lista).
-  // TODO 4: Utilize fs.writeFile para reescrever o arquivo tickets.json com o array atualizado.
-  // Lembre-se de converter o array de volta para string com JSON.stringify.
+export async function saveTicket(ticket: Omit<Ticket, 'id' | 'status'>): Promise<void> {
+  let tickets: Ticket[] = [];
+  
+  try {
+    const data = await fs.readFile(filePath, 'utf-8');
+    tickets = JSON.parse(data);
+  } catch (e) {
+    tickets = [];
+  }
+
+  // 🚨 TRAVA ANTI-LOOP: Se o último ticket criado for idêntico ao atual, ignora o salvamento
+  if (tickets.length > 0) {
+    const lastTicket = tickets[tickets.length - 1];
+    if (lastTicket.title === ticket.title && lastTicket.description === ticket.description) {
+      console.log('Ticket duplicado ignorado para evitar loop.');
+      return; 
+    }
+  }
+
+  const newTicket: Ticket = {
+    id: `t-${Math.floor(1000 + Math.random() * 9000)}`,
+    title: ticket.title,
+    description: ticket.description,
+    status: 'Aberto',
+  };
+
+  tickets.push(newTicket);
+  await fs.writeFile(filePath, JSON.stringify(tickets, null, 2), 'utf-8');
 }

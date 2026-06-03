@@ -1,41 +1,27 @@
-import TicketList from "@/components/TicketList";
-import CreateTicketModal from "@/components/CreateTicketModal";
-import { getTickets } from "@/lib/storage";
+import { getTickets } from '../lib/storage';
+import TicketList from '../components/TicketList';
+import TicketForm from '../components/TicketForm';
 
-export default async function Home() {
+export default async function HomePage() {
+  // Aqui APENAS lemos os dados. Não podemos salvar nada aqui!
   const tickets = await getTickets();
 
   return (
-    <main className="max-w-7xl mx-auto px-6 py-12 md:py-16">
-      {/* Header com Ação Principal */}
-      <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-16">
-        <div>
-          <h1>central de chamados</h1>
-          <p className="text-meta-dark/60 text-lg mt-2">
-            gerencie e acompanhe as solicitações de suporte <strong>ti</strong>.
-          </p>
-        </div>
-
-        {/* Componente Client que abre o Modal */}
-        <CreateTicketModal />
+    <main className="max-w-4xl mx-auto p-6 space-y-8">
+      <header className="border-b pb-4 border-gray-200">
+        <h1 className="text-3xl font-bold text-gray-900 tracking-tight">
+          Painel de Tickets de TI
+        </h1>
+        <p className="text-sm text-gray-500 mt-1">Meta Consultoria - Sistema Interno</p>
       </header>
 
-      {/* Conteúdo Principal */}
-      <section className="flex flex-col gap-8">
-        <div className="flex items-center gap-4">
-          <h2>fila de atendimento</h2>
-          <div className="h-px flex-grow bg-slate-200"></div>
-          <span className="bg-meta-dark text-white text-xs font-bold px-4 py-2 rounded-full">
-            {tickets.length} chamados
-          </span>
-        </div>
-
-        <TicketList tickets={tickets} />
+      <section className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+        <TicketForm />
       </section>
 
-      <footer className="mt-20 text-center text-meta-dark/20 text-xs font-medium">
-        meta &copy; 2026 | internal systems engineering
-      </footer>
+      <section>
+        <TicketList tickets={tickets} />
+      </section>
     </main>
   );
 }
